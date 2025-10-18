@@ -1,0 +1,33 @@
+version: '3.8'
+
+services:
+  app:
+    build: ./app  # Build da imagem a partir do Dockerfile
+    ports:
+      - "5000:5000"  # Expõe a porta da app
+    environment:
+      - DB_HOST=db
+      - DB_NAME=mydb
+      - DB_USER=user
+      - DB_PASS=password
+    depends_on:
+      - db  # Espera o BD iniciar
+    networks:
+      - app-network
+
+  db:
+    image: postgres:13  # Imagem oficial do PostgreSQL
+    environment:
+      - POSTGRES_DB=mydb
+      - POSTGRES_USER=user
+      - POSTGRES_PASSWORD=password
+    volumes:
+      - db-data:/var/lib/postgresql/data  # Persiste dados
+    networks:
+      - app-network
+
+volumes:
+  db-data:  # Volume nomeado para persistência
+
+networks:
+  app-network:  # Rede customizada para comunicação isolada
